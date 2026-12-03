@@ -1,0 +1,436 @@
+﻿<Window x:Class="RetroFDFormat.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiskPort" Icon="Assets/DiskPort.ico" Width="640" Height="680" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#26272B"
+        FontFamily="Yu Gothic UI" UseLayoutRounding="True"
+        AllowDrop="True" DragEnter="Window_DragOver" DragOver="Window_DragOver" DragLeave="Window_DragLeave" Drop="Window_Drop">
+
+    <Window.Resources>
+        <!--
+          3.5インチディスク型ボタン。実物写真の比率をもとに 150x156 の座標で描き、Viewbox で拡大。
+          Tag="2DD" … 金属シャッター・HD穴なし / Tag="2HD" … 黒いシャッター・HDマーク・HD穴あり
+        -->
+        <Style x:Key="DiskButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="186"/>
+            <Setter Property="Height" Value="206"/>
+            <Setter Property="Tag" Value="2DD"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Viewbox>
+                            <Canvas Width="150" Height="166">
+                                <!-- 床の影 -->
+                                <Ellipse x:Name="FloorShadow" Canvas.Left="10" Canvas.Top="152" Width="130" Height="12" Fill="Black" Opacity="0.45">
+                                    <Ellipse.Effect><BlurEffect Radius="6"/></Ellipse.Effect>
+                                </Ellipse>
+                                <Canvas x:Name="Disk">
+                                    <Canvas.RenderTransform>
+                                        <TranslateTransform Y="0"/>
+                                    </Canvas.RenderTransform>
+
+                                    <!-- 本体(右上だけ角が斜めに欠けている) -->
+                                    <Path Fill="{TemplateBinding Background}" Stroke="#50000000" StrokeThickness="0.6"
+                                          Data="M3,0 H145 L150,5 V153 Q150,156 147,156 H3 Q0,156 0,153 V3 Q0,0 3,0 Z"/>
+                                    <!-- ほんのりツヤ -->
+                                    <Path Opacity="0.12" Data="M3,0 H145 L150,5 V60 H0 V3 Q0,0 3,0 Z">
+                                        <Path.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="White" Offset="0"/>
+                                                <GradientStop Color="Transparent" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Path.Fill>
+                                    </Path>
+
+                                    <!-- シャッターが滑るレールのくぼみ(左下が丸い) -->
+                                    <Path Fill="#1E000000" Stroke="#28000000" StrokeThickness="0.4"
+                                          Data="M14.8,0 H117 V52 H18.3 Q14.8,52 14.8,48.5 Z"/>
+                                    <!-- 上辺の小さな切り欠き -->
+                                    <Rectangle Canvas.Left="16" Canvas.Top="0" Width="7.5" Height="2.4" Fill="#38000000"/>
+                                    <!-- 挿入方向の矢印 -->
+                                    <Path x:Name="Arrow" Fill="#3A000000"
+                                          Data="M6.2,11.5 L9.4,15.6 H7.3 V22.5 H5.1 V15.6 H3 Z"/>
+
+                                    <!-- ===== シャッター ===== -->
+                                    <Grid Canvas.Left="36.5" Canvas.Top="0" Width="77.5" Height="51.7">
+                                        <!-- 2DD: 金属(ヘアライン) -->
+                                        <Border x:Name="MetalShutter" CornerRadius="0,0,1.2,1.2" BorderBrush="#7D838B" BorderThickness="0.4,0,0.4,0.4">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.35">
+                                                    <GradientStop Color="#D0D3D7" Offset="0"/>
+                                                    <GradientStop Color="#E3E5E8" Offset="0.3"/>
+                                                    <GradientStop Color="#CACED2" Offset="0.65"/>
+                                                    <GradientStop Color="#DADDE0" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <!-- 2HD: 黒い塗装 -->
+                                        <Border x:Name="DarkShutter" CornerRadius="0,0,1.2,1.2" BorderBrush="#15161A" BorderThickness="0.4,0,0.4,0.4" Visibility="Collapsed">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.35">
+                                                    <GradientStop Color="#3A3B40" Offset="0"/>
+                                                    <GradientStop Color="#4A4B50" Offset="0.35"/>
+                                                    <GradientStop Color="#303136" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                        <!-- 上端の折り返し(縁) -->
+                                        <Rectangle Height="1.3" VerticalAlignment="Top" Fill="#40FFFFFF"/>
+                                        <Rectangle Height="0.35" VerticalAlignment="Top" Margin="0,1.3,0,0" Fill="#40000000"/>
+                                        <!-- 下端の影 -->
+                                        <Rectangle Height="0.6" VerticalAlignment="Bottom" Fill="#30000000"/>
+                                    </Grid>
+
+                                    <!-- シャッターの窓(右寄り。奥に本体の色が見える) -->
+                                    <Rectangle Canvas.Left="81.8" Canvas.Top="8" Width="20.4" Height="41" RadiusX="1.2" RadiusY="1.2"
+                                               Fill="{TemplateBinding Background}"/>
+                                    <Rectangle Canvas.Left="81.8" Canvas.Top="8" Width="20.4" Height="41" RadiusX="1.2" RadiusY="1.2"
+                                               Fill="#38000000" Stroke="#70000000" StrokeThickness="0.5"/>
+                                    <Rectangle Canvas.Left="82.3" Canvas.Top="8.5" Width="19.4" Height="1.4" Fill="#30000000"/>
+
+                                    <!-- シャッター表記(MF = マイクロフロッピー) -->
+                                    <TextBlock x:Name="Text2DD" Canvas.Left="40.5" Canvas.Top="17.5" Text="MF/2DD"
+                                               FontFamily="Segoe UI Light" FontSize="10.5" Foreground="#3C4046"/>
+                                    <TextBlock x:Name="Text2HD" Canvas.Left="40.5" Canvas.Top="17.5" Text="MF/2HD" Visibility="Collapsed"
+                                               FontFamily="Segoe UI Semibold" FontSize="10" Foreground="#E4E4E6"/>
+
+                                    <!-- HD マーク(2HD のみ、本体右上)。中抜きの太い H と D -->
+                                    <Canvas x:Name="HdMark" Visibility="Collapsed">
+                                        <Path Stroke="#D2D2D6" StrokeThickness="0.55" StrokeLineJoin="Round"
+                                              Data="M119.5,11 H121.9 V15 H124 V11 H126.4 V21.5 H124 V17.3 H121.9 V21.5 H119.5 Z"/>
+                                        <Path Stroke="#D2D2D6" StrokeThickness="0.55" StrokeLineJoin="Round"
+                                              Data="M127,11 H130 A4.4,5.25 0 0 1 130,21.5 H127 Z M129.4,13.3 H130 A2.1,2.95 0 0 1 130,19.2 H129.4 Z"/>
+                                    </Canvas>
+
+                                    <!-- ラベルを貼るくぼみ(下端まで) -->
+                                    <Path Fill="#12000000" Stroke="#30000000" StrokeThickness="0.5"
+                                          Data="M14.8,156 V67 Q14.8,64 17.8,64 H130 Q133,64 133,67 V156"/>
+                                    <!-- ラベル(紙) -->
+                                    <Rectangle Canvas.Left="20" Canvas.Top="69" Width="108" Height="83" RadiusX="1.5" RadiusY="1.5" Fill="#F6F3EA"/>
+                                    <Line X1="27" X2="121" Y1="126" Y2="126" Stroke="#D9D3C3" StrokeThickness="0.6"/>
+                                    <Line X1="27" X2="121" Y1="138" Y2="138" Stroke="#D9D3C3" StrokeThickness="0.6"/>
+                                    <ContentPresenter Canvas.Left="20" Canvas.Top="78" Width="108"/>
+
+                                    <!-- 書き込み禁止ノッチ(左下) -->
+                                    <Rectangle Canvas.Left="4" Canvas.Top="138" Width="6.5" Height="5.6" Fill="#1C1C1E" RadiusX="0.4" RadiusY="0.4"/>
+                                    <Rectangle Canvas.Left="4.6" Canvas.Top="138.6" Width="2.6" Height="4.4" Fill="#3A3A3E"/>
+                                    <!-- HD 検出穴(右下、2HD のみ) -->
+                                    <Rectangle x:Name="HdHole" Canvas.Left="139.5" Canvas.Top="138" Width="6.5" Height="5.6" RadiusX="0.4" RadiusY="0.4"
+                                               Fill="#0A0A0B" Stroke="#5A5A60" StrokeThickness="0.4" Visibility="Collapsed"/>
+                                    <!-- 下辺の小さなくぼみ -->
+                                    <Ellipse Canvas.Left="22" Canvas.Top="148.5" Width="3" Height="3" Stroke="#30000000" StrokeThickness="0.5"/>
+                                    <Ellipse Canvas.Left="122.5" Canvas.Top="148.5" Width="3" Height="3" Stroke="#30000000" StrokeThickness="0.5"/>
+                                </Canvas>
+                            </Canvas>
+                        </Viewbox>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="2HD">
+                                <Setter TargetName="MetalShutter" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="DarkShutter" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Text2DD" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="Text2HD" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="HdMark" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="HdHole" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Arrow" Property="Fill" Value="#8A8A90"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Disk" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="-5"/></Setter.Value>
+                                </Setter>
+                                <Setter TargetName="FloorShadow" Property="Opacity" Value="0.3"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Disk" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="1"/></Setter.Value>
+                                </Setter>
+                                <Setter TargetName="FloorShadow" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Disk" Property="Opacity" Value="0.35"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="28,22,28,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- タイトル -->
+        <DockPanel Grid.Row="0" Margin="2,0,2,14">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <TextBlock Text="ドライブ" Foreground="#9A9CA3" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="DriveCombo" Width="70" FontSize="13" SelectionChanged="DriveCombo_SelectionChanged"/>
+            </StackPanel>
+            <TextBlock Text="DiskPort" Foreground="#E8E6E0" FontSize="24" FontWeight="Bold"
+                       FontFamily="Georgia" VerticalAlignment="Center"/>
+            <TextBlock Text="  for MSX / PC-98" Foreground="#7D8088" FontSize="14" FontFamily="Consolas"
+                       VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+        </DockPanel>
+
+        <!-- ===== 3.5インチFDD 前面パネル ===== -->
+        <Grid Grid.Row="1" Height="160" Width="520" HorizontalAlignment="Center" x:Name="DrivePanel" Cursor="Hand" Background="Transparent"
+              MouseLeftButtonUp="DrivePanel_Click" ToolTip="クリックするとディスクイメージを選んで書き込めます">
+            <!-- 筐体の影 -->
+            <Border CornerRadius="5" Background="Black" Opacity="0.55" Margin="4,8,4,-8">
+                <Border.Effect>
+                    <BlurEffect Radius="14"/>
+                </Border.Effect>
+            </Border>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="7"/>
+                </Grid.RowDefinitions>
+                <!-- 天面のふち -->
+                <Border Grid.Row="0" CornerRadius="5,5,0,0" BorderBrush="#5C5D62" BorderThickness="1,1,1,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#4A4B50" Offset="0"/>
+                            <GradientStop Color="#3C3D42" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <!-- 前面パネル -->
+                <Border Grid.Row="1" BorderBrush="#1A1B1E" BorderThickness="1,0,1,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#3A3B40" Offset="0"/>
+                            <GradientStop Color="#303135" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Canvas>
+                        <Rectangle Width="518" Height="1" Fill="#606167"/>
+
+                        <!-- 製品名 -->
+                        <TextBlock Canvas.Left="26" Canvas.Top="20" Text="DiskPort" FontFamily="Georgia" FontWeight="Bold"
+                                   FontSize="23" Foreground="#CDCED3"/>
+
+                        <!-- 型式表記 -->
+                        <TextBlock Canvas.Left="189" Canvas.Top="27" Width="318" TextAlignment="Right" Text="2DD/2HD MICRO FLOPPYDISK DRIVE"
+                                   FontFamily="Arial" FontSize="10.5" Foreground="#C9CACF"/>
+
+                        <!-- 電源ランプ -->
+                        <Border Canvas.Left="44" Canvas.Top="96" Width="24" Height="8" CornerRadius="1.5" Background="#18191B" Padding="1">
+                            <Border x:Name="PowerLed" CornerRadius="1" Background="#24402A">
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name="PowerGlow" Color="#5CFF78" ShadowDepth="0" BlurRadius="0" Opacity="0"/>
+                                </Border.Effect>
+                            </Border>
+                        </Border>
+                        <TextBlock Canvas.Left="76" Canvas.Top="94" Text="POWER" FontFamily="Arial" FontSize="10" Foreground="#9A9BA1"/>
+
+                        <!-- ===== 3.5インチドライブ本体(筐体の開口部にはめ込まれたベゼル) ===== -->
+                        <!-- 開口部のすき間 -->
+                        <Border Canvas.Left="187" Canvas.Top="41" Width="322" Height="78" CornerRadius="2" Background="#141518"/>
+                        <!-- ベゼル(左上が明るく右下が暗い縁で立体感) -->
+                        <Border Canvas.Left="189" Canvas.Top="43" Width="318" Height="74" CornerRadius="1.5" BorderThickness="1.5">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#6A6B71" Offset="0"/>
+                                    <GradientStop Color="#1C1D20" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#46474C" Offset="0"/>
+                                    <GradientStop Color="#38393E" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- 指でディスクをつまむための溝(スリット中央。下が深く、上にも少し) -->
+                        <Border Canvas.Left="298" Canvas.Top="62" Width="100" Height="7" CornerRadius="2.5,2.5,0,0" BorderThickness="1,1,1,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#2A2B2F" Offset="0"/>
+                                    <GradientStop Color="#0E0F10" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#141518" Offset="0"/>
+                                    <GradientStop Color="#1C1D20" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                        </Border>
+                        <Border Canvas.Left="298" Canvas.Top="82" Width="100" Height="16" CornerRadius="0,0,3,3" BorderThickness="1,0,1,1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#0B0B0C" Offset="0"/>
+                                    <GradientStop Color="#16171A" Offset="0.6"/>
+                                    <GradientStop Color="#222326" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#101113" Offset="0"/>
+                                    <GradientStop Color="#5E5F65" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                        </Border>
+
+                        <!-- ディスク挿入口: 端から端まで同じ太さのスリット -->
+                        <Grid Canvas.Left="203" Canvas.Top="68" Width="290" Height="15">
+                            <Border CornerRadius="1" Background="#0A0A0B"/>
+                            <!-- 奥のフラップ -->
+                            <Border x:Name="Flap" Margin="2.5,3,2.5,2.5" CornerRadius="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#2A2B2F" Offset="0"/>
+                                        <GradientStop Color="#1A1B1E" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <!-- 挿入されたディスク(端だけ見える) -->
+                            <Border x:Name="DiskEdge" CornerRadius="0.5" Margin="6,4,6,4" Visibility="Collapsed" Background="#6E9ADA"/>
+                        </Grid>
+
+                        <!-- アクセスランプ(IN USE) -->
+                        <Border Canvas.Left="247" Canvas.Top="96" Width="22" Height="8" CornerRadius="1.2" Background="#141517" Padding="1">
+                            <Border x:Name="Led" CornerRadius="0.8" Background="#4A2522">
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name="LedGlow" Color="#FF5A45" ShadowDepth="0" BlurRadius="0" Opacity="0"/>
+                                </Border.Effect>
+                            </Border>
+                        </Border>
+                        <TextBlock Canvas.Left="209" Canvas.Top="94" Text="IN USE" FontFamily="Arial" FontSize="9" Foreground="#B0B1B6"/>
+
+                        <!-- イジェクトボタン(ランプと同じ高さ。少し出っ張った四角いボタン) -->
+                        <Border Canvas.Left="427" Canvas.Top="92" Width="46" Height="16" CornerRadius="1"
+                                BorderBrush="#18191C" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#5C5D63" Offset="0"/>
+                                    <GradientStop Color="#45464B" Offset="0.5"/>
+                                    <GradientStop Color="#38393E" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Effect>
+                                <DropShadowEffect ShadowDepth="1.2" Direction="270" BlurRadius="2" Opacity="0.7"/>
+                            </Border.Effect>
+                            <!-- 上面のハイライト -->
+                            <Rectangle Height="1" VerticalAlignment="Top" Fill="#7A7B81" Margin="1,0"/>
+                        </Border>
+                    </Canvas>
+                </Border>
+                <!-- 底のふち -->
+                <Border Grid.Row="2" CornerRadius="0,0,4,4" Background="#1E1F22" BorderBrush="#141518" BorderThickness="1,0,1,1"/>
+            </Grid>
+
+            <!-- ドラッグ中の表示 -->
+            <Border x:Name="DropHint" CornerRadius="6" Background="#CC1E3A26" Visibility="Collapsed" IsHitTestVisible="False">
+                <Grid>
+                    <Rectangle Margin="10" RadiusX="8" RadiusY="8" Stroke="#7CF08E" StrokeThickness="2.5" StrokeDashArray="5 3"/>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock x:Name="DropHintTitle" Text="ここにドロップして書き込み" Foreground="#7CF08E"
+                                   FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="DropHintSub" Text="" Foreground="#B9F5C3" FontSize="13"
+                                   HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== 液晶風ステータス ===== -->
+        <Border Grid.Row="2" Margin="0,26,0,0" CornerRadius="6" Background="#141A14" BorderBrush="#3A3F3A"
+                BorderThickness="1" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="StatusText" Text="フォーマットする機種を選んでください" Foreground="#7CF08E" FontSize="14"/>
+                    <!-- トラック進捗バー(1トラック=1マス) -->
+                    <ItemsControl x:Name="TrackBar" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <!-- 取り出し待ちのとき -->
+                    <DockPanel x:Name="EjectPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                        <Button x:Name="UnlockButton" DockPanel.Dock="Right" Click="UnlockButton_Click" Cursor="Hand"
+                                Content="取り出さずに終わる" FontSize="11" Foreground="#9FD8A8" Background="Transparent"
+                                BorderBrush="#3F6F48" Padding="8,2"/>
+                        <TextBlock Text="⏏ ディスクを取り出してください(取り出すまで Windows に触らせません)"
+                                   Foreground="#F2D46B" FontSize="12" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="TRACK" FontFamily="Consolas" FontSize="10" Foreground="#4E8A58" HorizontalAlignment="Right"/>
+                    <TextBlock x:Name="TrackText" Text="--" FontFamily="Consolas" FontSize="30" FontWeight="Bold"
+                               Foreground="#7CF08E" HorizontalAlignment="Right"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== 機種ボタン ===== -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0" VerticalAlignment="Top">
+            <Button x:Name="MsxButton" Style="{StaticResource DiskButton}" Background="#6E9ADA" Tag="2DD"
+                    Margin="0,0,36,0" Click="MsxButton_Click" ToolTip="MSX用 2DD 720KB (80トラック・両面・9セクタ)">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="MSX 用" FontSize="20" FontWeight="Bold" Foreground="#1F3E7A" HorizontalAlignment="Center"/>
+                    <TextBlock Text="2DD 720KB" FontFamily="Consolas" FontSize="11" Foreground="#555" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="Pc98Button" Style="{StaticResource DiskButton}" Background="#2A2B2F" Tag="2HD"
+                    Click="Pc98Button_Click" ToolTip="PC-98用 2HD 1.23MB (77トラック・両面・8セクタ×1024B)">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="PC-98 用" FontSize="20" FontWeight="Bold" Foreground="#26272B" HorizontalAlignment="Center"/>
+                    <TextBlock Text="2HD 1.23MB" FontFamily="Consolas" FontSize="11" Foreground="#555" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- 吸い出しボタン + フッター -->
+        <StackPanel Grid.Row="4">
+            <Button x:Name="ReadButton" Click="ReadButton_Click" Height="42" Margin="60,0,60,12" Cursor="Hand"
+                    ToolTip="入っているディスクの中身を DSK / HDM などのファイルに保存します">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="8" Background="#34363C" BorderBrush="#4C4F57" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <!-- 小さなディスクのアイコン -->
+                                <Canvas Width="16" Height="16" Margin="0,0,10,0">
+                                    <Path Fill="#C9CCD3" Data="M1,0 H13 L16,3 V15 Q16,16 15,16 H1 Q0,16 0,15 V1 Q0,0 1,0 Z"/>
+                                    <Rectangle Canvas.Left="4" Width="8" Height="5" Fill="#34363C"/>
+                                    <Rectangle Canvas.Left="3" Canvas.Top="8" Width="10" Height="7" Fill="#34363C"/>
+                                </Canvas>
+                                <TextBlock Text="FD の中身をファイルに吸い出す(バックアップ)" Foreground="#E3E5EA" FontSize="14" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3E4148"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#7CF08E"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2C31"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.4"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <TextBlock x:Name="FooterText" Text=""
+                       Foreground="#6B6E75" FontSize="11" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</Window>

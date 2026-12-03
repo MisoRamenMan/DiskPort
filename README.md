@@ -1,0 +1,83 @@
+# DiskPort
+
+レトロPC(MSX / PC-98)用のフロッピーディスクを、Windows と USB フロッピードライブで手軽に扱うツールです。
+DOS のコマンドを打たずに、ボタンを押すだけでフォーマット・イメージ書き込み・吸い出しができます。
+
+![DiskPort](docs/screenshot.png)
+
+## できること
+
+| 機能 | 操作 | 内容 |
+|---|---|---|
+| フォーマット | ディスクのボタンを押す | **MSX 用 2DD 720KB** / **PC-98 用 2HD 1.23MB** |
+| イメージ書き込み | イメージファイルをウィンドウにドラッグ(またはドライブの絵をクリック) | DSK / IMG / HDM / XDF / FDI / D88 など |
+| 吸い出し(バックアップ) | 「FD の中身をファイルに吸い出す」を押す | 入っているディスクを DSK / HDM / IMG に保存 |
+
+- フォーマットと書き込みは、全トラックを読み戻して確認します(トラックごとに緑/赤で表示)。
+- 吸い出しでは、読めないトラックをセクタ単位で読み直し、それでも読めないセクタは 0 で埋めて知らせます。
+- 処理が終わったあとは、**ディスクを取り出すまでドライブをロック**します。その間 Windows がディスクに `System Volume Information` を書き込むのを防ぎます。
+
+### 対応イメージ形式
+
+| 形式 | 書き込み先 |
+|---|---|
+| DSK(720KB) | MSX 2DD |
+| DSK(360KB) | MSX 1DD 片面 |
+| HDM / XDF / TFD など(1.23MB) | PC-98 2HD |
+| FDI | PC-98 2HD など(ヘッダから判定) |
+| D88 | 2DD 720KB / 2HD 1.23MB / 2HD 1.44MB |
+
+コピープロテクトなどで特殊なセクタを含む D88 は、普通の FDD では正しく書けないため書き込みを止めます。
+
+## 動作環境
+
+- Windows 10 / 11(64bit)
+- USB フロッピードライブ
+  - PC-98 の 1.23MB を扱うには **3モード対応** のドライブが必要です
+  - 動作確認: TEAC FD-05PUB(Windows 標準ドライバ)
+- 実機確認: MSX は Sony HB-F1XV、PC-98 は実機で読み込みを確認しています
+
+## 使い方
+
+1. [Releases](../../releases) から `DiskPort.exe` をダウンロードします(.NET のインストールは不要です)。
+2. USB フロッピードライブをつないで、`DiskPort.exe` を起動します。
+3. ディスクに直接書き込むため、管理者権限が必要なときは確認が出ます。
+
+### ちょっとしたコツ
+
+- 大事なディスクを吸い出すときは、ディスクのツメを **書き込み禁止** にしてから入れてください。Windows が何も書き込めなくなります。
+- 取り外し可能ドライブのインデックス作成を止めると、PC に入れ直したときも `System Volume Information` が作られなくなります(管理者の PowerShell で実行):
+
+  ```powershell
+  New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Force | Out-Null
+  New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Name DisableRemovableDriveIndexing -PropertyType DWord -Value 1 -Force
+  ```
+
+## フォーマットの中身
+
+| | MSX 2DD | PC-98 2HD |
+|---|---|---|
+| 構成 | 80トラック × 両面 × 9セクタ × 512B | 77トラック × 両面 × 8セクタ × 1024B |
+| メディアID | F9 | FE |
+| 空き容量 | 713KB | 1,221KB |
+| ブートセクタ | すぐ戻るだけ(Disk BASIC が起動) | 「Not a system disk」と表示して停止 |
+
+## ビルド
+
+.NET 8 SDK が必要です。
+
+```powershell
+dotnet build
+```
+
+配布用の単一 exe:
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+```
+
+アイコンは `tools/IconGen` で描いています(`dotnet run -- ..\..\Assets\DiskPort.ico preview.png`)。
+
+## ライセンス
+
+[MIT](LICENSE)
