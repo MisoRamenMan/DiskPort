@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using static RetroFDFormat.Loc;
 
 namespace RetroFDFormat;
 
@@ -363,14 +364,14 @@ public static class FloppyDevice
     /// <summary>Win32 エラーコードをわかりやすい日本語に。</summary>
     public static string ErrorMessage(int code) => code switch
     {
-        5 => "アクセスが拒否されました(管理者権限が必要です)",
-        19 => "ディスクが書き込み禁止になっています。ツメを確認してください",
-        21 => "ディスクが入っていません",
-        23 or 27 or 30 or 31 => "ディスクに書き込めませんでした。ディスクの種類(2DD/2HD)や傷を確認してください",
-        32 or 33 => "ほかのプログラムがドライブを使っています",
-        50 or 87 or 1 => "このドライブ(ドライバ)はこのフォーマットに対応していません",
-        1117 => "ドライブとの通信でエラーが起きました",
-        1785 => "フォーマットされていないか、読めない形式のディスクです",
+        5 => T("アクセスが拒否されました(管理者権限が必要です)", "Access denied (administrator rights are required)"),
+        19 => T("ディスクが書き込み禁止になっています。ツメを確認してください", "The disk is write-protected. Check its tab"),
+        21 => T("ディスクが入っていません", "No disk in the drive"),
+        23 or 27 or 30 or 31 => T("ディスクに書き込めませんでした。ディスクの種類(2DD/2HD)や傷を確認してください", "Could not write to the disk. Check its type (2DD/2HD) and condition"),
+        32 or 33 => T("ほかのプログラムがドライブを使っています", "Another program is using the drive"),
+        50 or 87 or 1 => T("このドライブ(ドライバ)はこのフォーマットに対応していません", "This drive (or its driver) does not support this format"),
+        1117 => T("ドライブとの通信でエラーが起きました", "Communication error with the drive"),
+        1785 => T("フォーマットされていないか、読めない形式のディスクです", "The disk is unformatted or in an unreadable format"),
         _ => new Win32Exception(code).Message
     };
 }

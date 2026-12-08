@@ -1,7 +1,7 @@
 ﻿<Window x:Class="RetroFDFormat.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DiskPort" Icon="Assets/DiskPort.ico" Width="640" Height="680" ResizeMode="CanMinimize"
+        Title="DiskPort" Icon="Assets/DiskPort.ico" Width="640" Height="704" ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen" Background="#26272B"
         FontFamily="Yu Gothic UI" UseLayoutRounding="True"
         AllowDrop="True" DragEnter="Window_DragOver" DragOver="Window_DragOver" DragLeave="Window_DragLeave" Drop="Window_Drop">
@@ -155,6 +155,34 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- 表示言語のボタン(選んでいる方だけ明るい) -->
+        <Style x:Key="LangButton" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#8E9199"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3" Padding="8,3">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#E8E6E0"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3E4148"/>
+                                <Setter Property="Foreground" Value="#E8E6E0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="28,22,28,20">
@@ -169,7 +197,14 @@
         <!-- タイトル -->
         <DockPanel Grid.Row="0" Margin="2,0,2,14">
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                <TextBlock Text="ドライブ" Foreground="#9A9CA3" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <!-- 表示言語の切り替え -->
+                <Border x:Name="LangPanel" CornerRadius="4" BorderBrush="#4C4F57" BorderThickness="1" Margin="0,0,16,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="LangJa" Style="{StaticResource LangButton}" Content="日本語" Click="Language_Click"/>
+                        <RadioButton x:Name="LangEn" Style="{StaticResource LangButton}" Content="English" Click="Language_Click"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="DriveLabel" Foreground="#9A9CA3" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <ComboBox x:Name="DriveCombo" Width="70" FontSize="13" SelectionChanged="DriveCombo_SelectionChanged"/>
             </StackPanel>
             <TextBlock Text="DiskPort" Foreground="#E8E6E0" FontSize="24" FontWeight="Bold"
@@ -180,7 +215,7 @@
 
         <!-- ===== 3.5インチFDD 前面パネル ===== -->
         <Grid Grid.Row="1" Height="160" Width="520" HorizontalAlignment="Center" x:Name="DrivePanel" Cursor="Hand" Background="Transparent"
-              MouseLeftButtonUp="DrivePanel_Click" ToolTip="クリックするとディスクイメージを選んで書き込めます">
+              MouseLeftButtonUp="DrivePanel_Click">
             <!-- 筐体の影 -->
             <Border CornerRadius="5" Background="Black" Opacity="0.55" Margin="4,8,4,-8">
                 <Border.Effect>
@@ -334,7 +369,7 @@
                 <Grid>
                     <Rectangle Margin="10" RadiusX="8" RadiusY="8" Stroke="#7CF08E" StrokeThickness="2.5" StrokeDashArray="5 3"/>
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock x:Name="DropHintTitle" Text="ここにドロップして書き込み" Foreground="#7CF08E"
+                        <TextBlock x:Name="DropHintTitle" Text="" Foreground="#7CF08E"
                                    FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
                         <TextBlock x:Name="DropHintSub" Text="" Foreground="#B9F5C3" FontSize="13"
                                    HorizontalAlignment="Center" Margin="0,6,0,0"/>
@@ -352,7 +387,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock x:Name="StatusText" Text="フォーマットする機種を選んでください" Foreground="#7CF08E" FontSize="14"/>
+                    <TextBlock x:Name="StatusText" Text="" Foreground="#7CF08E" FontSize="14"
+                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="42"/>
                     <!-- トラック進捗バー(1トラック=1マス) -->
                     <ItemsControl x:Name="TrackBar" Margin="0,8,0,0">
                         <ItemsControl.ItemsPanel>
@@ -364,9 +400,9 @@
                     <!-- 取り出し待ちのとき -->
                     <DockPanel x:Name="EjectPanel" Margin="0,8,0,0" Visibility="Collapsed">
                         <Button x:Name="UnlockButton" DockPanel.Dock="Right" Click="UnlockButton_Click" Cursor="Hand"
-                                Content="取り出さずに終わる" FontSize="11" Foreground="#9FD8A8" Background="Transparent"
+                                FontSize="11" Foreground="#9FD8A8" Background="Transparent"
                                 BorderBrush="#3F6F48" Padding="8,2"/>
-                        <TextBlock Text="⏏ ディスクを取り出してください(取り出すまで Windows に触らせません)"
+                        <TextBlock x:Name="EjectText"
                                    Foreground="#F2D46B" FontSize="12" VerticalAlignment="Center"/>
                     </DockPanel>
                 </StackPanel>
@@ -381,16 +417,16 @@
         <!-- ===== 機種ボタン ===== -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0" VerticalAlignment="Top">
             <Button x:Name="MsxButton" Style="{StaticResource DiskButton}" Background="#6E9ADA" Tag="2DD"
-                    Margin="0,0,36,0" Click="MsxButton_Click" ToolTip="MSX用 2DD 720KB (80トラック・両面・9セクタ)">
+                    Margin="0,0,36,0" Click="MsxButton_Click">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="MSX 用" FontSize="20" FontWeight="Bold" Foreground="#1F3E7A" HorizontalAlignment="Center"/>
+                    <TextBlock Text="MSX" FontSize="20" FontWeight="Bold" Foreground="#1F3E7A" HorizontalAlignment="Center"/>
                     <TextBlock Text="2DD 720KB" FontFamily="Consolas" FontSize="11" Foreground="#555" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 </StackPanel>
             </Button>
             <Button x:Name="Pc98Button" Style="{StaticResource DiskButton}" Background="#2A2B2F" Tag="2HD"
-                    Click="Pc98Button_Click" ToolTip="PC-98用 2HD 1.23MB (77トラック・両面・8セクタ×1024B)">
+                    Click="Pc98Button_Click">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="PC-98 用" FontSize="20" FontWeight="Bold" Foreground="#26272B" HorizontalAlignment="Center"/>
+                    <TextBlock Text="PC-98" FontSize="20" FontWeight="Bold" Foreground="#26272B" HorizontalAlignment="Center"/>
                     <TextBlock Text="2HD 1.23MB" FontFamily="Consolas" FontSize="11" Foreground="#555" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 </StackPanel>
             </Button>
@@ -398,8 +434,7 @@
 
         <!-- 吸い出しボタン + フッター -->
         <StackPanel Grid.Row="4">
-            <Button x:Name="ReadButton" Click="ReadButton_Click" Height="42" Margin="60,0,60,12" Cursor="Hand"
-                    ToolTip="入っているディスクの中身を DSK / HDM などのファイルに保存します">
+            <Button x:Name="ReadButton" Click="ReadButton_Click" Height="42" Margin="60,0,60,12" Cursor="Hand">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" CornerRadius="8" Background="#34363C" BorderBrush="#4C4F57" BorderThickness="1">
@@ -410,7 +445,7 @@
                                     <Rectangle Canvas.Left="4" Width="8" Height="5" Fill="#34363C"/>
                                     <Rectangle Canvas.Left="3" Canvas.Top="8" Width="10" Height="7" Fill="#34363C"/>
                                 </Canvas>
-                                <TextBlock Text="FD の中身をファイルに吸い出す(バックアップ)" Foreground="#E3E5EA" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Foreground="#E3E5EA" FontSize="14" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>

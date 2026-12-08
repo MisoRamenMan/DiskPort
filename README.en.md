@@ -5,9 +5,9 @@
 DiskPort is a Windows tool for working with MSX and NEC PC-98 floppy disks using a USB floppy drive.
 Format disks, write disk images and back up your floppies with a click or a drag and drop. No DOS commands needed.
 
-![DiskPort](docs/screenshot.png)
+![DiskPort](docs/screenshot-en.png)
 
-> **Note:** The app's interface is currently in Japanese only. See [What the Japanese labels mean](#what-the-japanese-labels-mean) below.
+The interface is available in English and Japanese. DiskPort follows your Windows display language at first, and you can switch at any time with the buttons at the top right.
 
 ## Features
 
@@ -48,23 +48,6 @@ D88 images with non-standard sectors, such as copy-protected disks, are rejected
 3. DiskPort writes to the disk directly, so it may ask to restart as administrator.
 
 **Formatting a disk or writing an image erases everything on that disk.**
-
-### What the Japanese labels mean
-
-| On screen | Meaning |
-|---|---|
-| ドライブ | Drive |
-| MSX 用 | Format for MSX (2DD 720KB) |
-| PC-98 用 | Format for PC-98 (2HD 1.23MB) |
-| FD の中身をファイルに吸い出す(バックアップ) | Save this disk to an image file (backup) |
-| ここにドロップして書き込み | Drop here to write to the disk |
-| よろしいですか? | Are you sure? (shown before the disk is erased) |
-| 完了 | Done |
-| 注意 | Warning (some tracks or sectors failed) |
-| 失敗 | Failed |
-| ディスクを取り出してください | Please eject the disk |
-| 取り出さずに終わる | Finish without ejecting |
-| 管理者として起動し直しますか? | Restart as administrator? |
 
 ### Tips
 

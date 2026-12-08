@@ -8,6 +8,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using static RetroFDFormat.Loc;
 
 namespace RetroFDFormat;
 
@@ -39,11 +40,38 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyLanguage();
         BuildTrackBar(80);
         _ledTimer.Tick += (_, _) => SetLed(_ledState = !_ledState);
         _rescanTimer.Tick += (_, _) => { _rescanTimer.Stop(); if (!_busy) RefreshDrives(); };
         Loaded += (_, _) => RefreshDrives();
         Closing += OnClosing;
+    }
+
+    // ---- 表示言語 ----
+    void Language_Click(object sender, RoutedEventArgs e)
+    {
+        IsJapanese = sender == LangJa;
+        Save();
+        ApplyLanguage();
+        BuildTrackBar(80);
+        UpdateReady(SelectedDrive);
+    }
+
+    /// <summary>画面に固定で出ている文言を、今の言語に入れ替える。</summary>
+    void ApplyLanguage()
+    {
+        LangJa.IsChecked = IsJapanese;
+        LangEn.IsChecked = !IsJapanese;
+        FontFamily = new FontFamily(T("Yu Gothic UI", "Segoe UI, Yu Gothic UI"));
+        DriveLabel.Text = T("ドライブ", "Drive");
+        DrivePanel.ToolTip = T("クリックするとディスクイメージを選んで書き込めます", "Click to choose a disk image to write");
+        MsxButton.ToolTip = T("MSX 2DD 720KB (80トラック・両面・9セクタ)", "MSX 2DD 720KB (80 tracks, 2 sides, 9 sectors)");
+        Pc98Button.ToolTip = T("PC-98 2HD 1.23MB (77トラック・両面・8セクタ×1024B)", "PC-98 2HD 1.23MB (77 tracks, 2 sides, 8 sectors x 1024B)");
+        ReadButton.Content = T("FD の中身をファイルに吸い出す(バックアップ)", "Save this disk to an image file (backup)");
+        ReadButton.ToolTip = T("入っているディスクの中身を DSK / HDM などのファイルに保存します", "Saves the inserted disk as a DSK / HDM / IMG file");
+        EjectText.Text = T("⏏ ディスクを取り出してください(取り出すまで Windows に触らせません)", "⏏ Please eject the disk (locked from Windows until then)");
+        UnlockButton.Content = T("取り出さずに終わる", "Finish without ejecting");
     }
 
     string? SelectedDrive => DriveCombo.SelectedItem as string;
@@ -87,7 +115,7 @@ public partial class MainWindow : Window
         {
             MsxButton.IsEnabled = Pc98Button.IsEnabled = ReadButton.IsEnabled = false;
             DriveCombo.IsEnabled = false;
-            SetStatus("USB FDD が見つかりません。つなぐと自動で認識します", false);
+            SetStatus(T("USB FDD が見つかりません。つなぐと自動で認識します", "No USB floppy drive found. Connect one and it will be detected"), false);
             FooterText.Text = "";
             return;
         }
@@ -95,8 +123,8 @@ public partial class MainWindow : Window
         // ここではボタンを有効にするだけで、判定は実行するときに行う。
         DriveCombo.IsEnabled = true;
         MsxButton.IsEnabled = Pc98Button.IsEnabled = ReadButton.IsEnabled = true;
-        FooterText.Text = "ディスクを押すとフォーマット ／ イメージをドライブにドラッグすると書き込み";
-        SetStatus("フォーマットする機種のディスクを選ぶか、イメージをドラッグしてください", false);
+        FooterText.Text = T("ディスクを押すとフォーマット ／ イメージをドライブにドラッグすると書き込み", "Click a disk to format it  /  Drag an image file onto the drive to write it");
+        SetStatus(T("フォーマットする機種のディスクを選ぶか、イメージをドラッグしてください", "Choose a disk to format, or drag in an image file"), false);
     }
 
     // ---- フォーマット ----
@@ -109,15 +137,15 @@ public partial class MainWindow : Window
         if (!CheckMedia(drive, spec.Geometry, spec.Name)) return;
 
         var r = MessageBox.Show(this,
-            $"ドライブ {drive} のディスクを「{spec.Name}」でフォーマットします。\n\n" +
-            $"・{media} のディスクを入れてください\n・ディスクの内容はすべて消えます\n\nよろしいですか?",
-            "フォーマットの確認", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
+            T($"ドライブ {drive} のディスクを「{spec.Name}」でフォーマットします。\n\n", $"The disk in drive {drive} will be formatted as {spec.Name}.\n\n") +
+            T($"・{media} のディスクを入れてください\n・ディスクの内容はすべて消えます\n\nよろしいですか?", $"- Insert a {media} disk\n- Everything on the disk will be erased\n\nContinue?"),
+            T("フォーマットの確認", "Confirm format"), MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
         if (r != MessageBoxResult.OK) return;
 
         await RunJob(spec.Geometry.Cylinders, color,
-            startText: $"{spec.Name} でフォーマット中...",
-            secondPhaseText: "書き込んだ内容を確認中...",
-            doneText: $"完了: {spec.Name} でフォーマットしました",
+            startText: T($"{spec.Name} でフォーマット中...", $"Formatting as {spec.Name}..."),
+            secondPhaseText: T("書き込んだ内容を確認中...", "Verifying..."),
+            doneText: T($"完了: {spec.Name} でフォーマットしました", $"Done: formatted as {spec.Name}"),
             work: (p, w) => FloppyDevice.Format(drive, spec, p, w));
     }
 
@@ -132,22 +160,22 @@ public partial class MainWindow : Window
         DropHint.Visibility = Visibility.Visible;
         if (files.Length != 1)
         {
-            DropHintTitle.Text = "ファイルは1つだけドロップしてください";
+            DropHintTitle.Text = T("ファイルは1つだけドロップしてください", "Please drop only one file");
             DropHintSub.Text = "";
         }
         else if (!DiskImage.IsSupportedFile(files[0]))
         {
-            DropHintTitle.Text = "対応していないファイルです";
-            DropHintSub.Text = "DSK / IMG / HDM / XDF / FDI / D88 など";
+            DropHintTitle.Text = T("対応していないファイルです", "This file type is not supported");
+            DropHintSub.Text = T("DSK / IMG / HDM / XDF / FDI / D88 など", "DSK / IMG / HDM / XDF / FDI / D88 etc.");
         }
         else if (SelectedDrive == null)
         {
-            DropHintTitle.Text = "USB FDD がつながっていません";
+            DropHintTitle.Text = T("USB FDD がつながっていません", "No USB floppy drive connected");
             DropHintSub.Text = "";
         }
         else
         {
-            DropHintTitle.Text = "ここにドロップして書き込み";
+            DropHintTitle.Text = T("ここにドロップして書き込み", "Drop here to write to disk");
             DropHintSub.Text = System.IO.Path.GetFileName(files[0]);
             e.Effects = DragDropEffects.Copy;
         }
@@ -169,8 +197,8 @@ public partial class MainWindow : Window
         if (_busy || SelectedDrive == null) return;
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "書き込むディスクイメージを選ぶ",
-            Filter = "ディスクイメージ|" + string.Join(";", DiskImage.Extensions.Select(x => "*" + x)) + "|すべてのファイル|*.*",
+            Title = T("書き込むディスクイメージを選ぶ", "Choose a disk image to write"),
+            Filter = T("ディスクイメージ|", "Disk images|") + string.Join(";", DiskImage.Extensions.Select(x => "*" + x)) + T("|すべてのファイル|*.*", "|All files|*.*"),
         };
         if (dlg.ShowDialog(this) == true) _ = StartWriteImage(dlg.FileName);
     }
@@ -183,8 +211,8 @@ public partial class MainWindow : Window
         try { image = DiskImage.Load(path); }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
         {
-            SetStatus("このファイルは書き込めません", true);
-            MessageBox.Show(this, ex.Message, "ディスクイメージ", MessageBoxButton.OK, MessageBoxImage.Information);
+            SetStatus(T("このファイルは書き込めません", "This file cannot be written"), true);
+            MessageBox.Show(this, ex.Message, T("ディスクイメージ", "Disk image"), MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -192,17 +220,17 @@ public partial class MainWindow : Window
 
         var media = image.Geometry.MediaType == MediaTypes.F3_720_512 ? "2DD" : "2HD";
         var r = MessageBox.Show(this,
-            $"{image.FileName}\n形式: {image.Description}\n\n" +
-            $"このイメージをドライブ {drive} のディスクに書き込みます。\n\n" +
-            $"・{media} のディスクを入れてください\n・ディスクの内容はすべて消えます\n\nよろしいですか?",
-            "書き込みの確認", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
+            T($"{image.FileName}\n形式: {image.Description}\n\n", $"{image.FileName}\nFormat: {image.Description}\n\n") +
+            T($"このイメージをドライブ {drive} のディスクに書き込みます。\n\n", $"This image will be written to the disk in drive {drive}.\n\n") +
+            T($"・{media} のディスクを入れてください\n・ディスクの内容はすべて消えます\n\nよろしいですか?", $"- Insert a {media} disk\n- Everything on the disk will be erased\n\nContinue?"),
+            T("書き込みの確認", "Confirm write"), MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
         if (r != MessageBoxResult.OK) return;
 
         var color = image.Platform switch { Platform.Msx => MsxColor, Platform.Pc98 => Pc98Color, _ => GenericColor };
         await RunJob(image.Geometry.Cylinders, color,
-            startText: $"{image.Description} 用にフォーマット中...",
-            secondPhaseText: $"{image.FileName} を書き込み中...",
-            doneText: $"完了: {image.FileName} を書き込みました",
+            startText: T($"{image.Description} 用にフォーマット中...", $"Formatting for {image.Description}..."),
+            secondPhaseText: T($"{image.FileName} を書き込み中...", $"Writing {image.FileName}..."),
+            doneText: T($"完了: {image.FileName} を書き込みました", $"Done: {image.FileName} was written to the disk"),
             work: (p, w) => FloppyDevice.WriteImage(drive, image, p, w));
     }
 
@@ -217,43 +245,43 @@ public partial class MainWindow : Window
         try { g = FloppyDevice.DetectGeometry(drive); }
         catch (Exception ex) when (ErrorCode(ex) == 5 && !IsAdmin())
         {
-            SetStatus("管理者権限が必要です", true);
+            SetStatus(T("管理者権限が必要です", "Administrator rights are required"), true);
             AskRestartAsAdmin();
             return;
         }
         catch (Exception ex) when (ex is FloppyFormatException or Win32Exception)
         {
-            SetStatus("読めません: " + FloppyDevice.ErrorMessage(ErrorCode(ex)), true);
+            SetStatus(T("読めません: ", "Cannot read: ") + FloppyDevice.ErrorMessage(ErrorCode(ex)), true);
             return;
         }
 
         // 形式に合わせた拡張子と表示名
         var (ext, label, color) = g.MediaType switch
         {
-            MediaTypes.F3_720_512 => (".dsk", "2DD 720KB (MSX など)", MsxColor),
+            MediaTypes.F3_720_512 => (".dsk", T("2DD 720KB (MSX など)", "2DD 720KB (MSX etc.)"), MsxColor),
             MediaTypes.F3_1Pt23_1024 => (".hdm", "PC-98 2HD 1.23MB", Pc98Color),
-            MediaTypes.F3_640_512 => (".img", "2DD 640KB (PC-98 など)", Pc98Color),
+            MediaTypes.F3_640_512 => (".img", T("2DD 640KB (PC-98 など)", "2DD 640KB (PC-98 etc.)"), Pc98Color),
             MediaTypes.F3_1Pt44_512 => (".img", "2HD 1.44MB", GenericColor),
-            _ => (".img", $"{g.Cylinders}トラック×{g.Heads}面×{g.SectorsPerTrack}セクタ×{g.BytesPerSector}B", GenericColor),
+            _ => (".img", T($"{g.Cylinders}トラック×{g.Heads}面×{g.SectorsPerTrack}セクタ×{g.BytesPerSector}B", $"{g.Cylinders} tracks x {g.Heads} sides x {g.SectorsPerTrack} sectors x {g.BytesPerSector}B"), GenericColor),
         };
 
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = $"吸い出したイメージの保存先 ({label})",
+            Title = T($"吸い出したイメージの保存先 ({label})", $"Save disk image as ({label})"),
             FileName = $"disk_{DateTime.Now:yyyyMMdd_HHmm}{ext}",
             DefaultExt = ext,
             Filter = ext switch
             {
-                ".dsk" => "MSX ディスクイメージ (*.dsk)|*.dsk|ベタイメージ (*.img)|*.img",
-                ".hdm" => "PC-98 ディスクイメージ (*.hdm)|*.hdm|ベタイメージ (*.img)|*.img",
-                _ => "ベタイメージ (*.img)|*.img",
+                ".dsk" => T("MSX ディスクイメージ (*.dsk)|*.dsk|ベタイメージ (*.img)|*.img", "MSX disk image (*.dsk)|*.dsk|Raw image (*.img)|*.img"),
+                ".hdm" => T("PC-98 ディスクイメージ (*.hdm)|*.hdm|ベタイメージ (*.img)|*.img", "PC-98 disk image (*.hdm)|*.hdm|Raw image (*.img)|*.img"),
+                _ => T("ベタイメージ (*.img)|*.img", "Raw image (*.img)|*.img"),
             },
         };
         if (dlg.ShowDialog(this) != true) return;
         var savePath = dlg.FileName;
 
         await RunJob(g.Cylinders, color,
-            startText: $"{label} のディスクを読み込み中...",
+            startText: T($"{label} のディスクを読み込み中...", $"Reading {label} disk..."),
             secondPhaseText: "",
             work: (p, w) =>
             {
@@ -272,9 +300,9 @@ public partial class MainWindow : Window
             finish: r =>
             {
                 var name = System.IO.Path.GetFileName(savePath);
-                var side = r.SingleSided ? "(片面 1DD 360KB)" : "";
-                if (r.BadSectors == 0) return ($"完了: {name} に保存しました{side}", false);
-                return ($"注意: {r.BadSectors} セクタが読めず 0 で埋めました(赤いマス)。{name} に保存しました", true);
+                var side = r.SingleSided ? T("(片面 1DD 360KB)", " (single-sided 1DD 360KB)") : "";
+                if (r.BadSectors == 0) return (T($"完了: {name} に保存しました{side}", $"Done: saved as {name}{side}"), false);
+                return (T($"注意: {r.BadSectors} セクタが読めず 0 で埋めました(赤いマス)。{name} に保存しました", $"Warning: {name} saved, but {r.BadSectors} unreadable sector(s) were zero-filled (red)"), true);
             });
     }
 
@@ -289,15 +317,15 @@ public partial class MainWindow : Window
         var avail = string.Join(" / ", types.Select(MediaTypes.Describe).Where(s => s != ""));
         var hint = g.MediaType switch
         {
-            MediaTypes.F3_1Pt23_1024 => "・2HD のディスクが入っているか確認してください\n・PC-98 用(1.23MB)は 3モード対応のドライブとドライバが必要です",
-            MediaTypes.F3_720_512 => "・2DD のディスクが入っているか確認してください\n  (2HD ディスクを使う場合は穴をテープでふさぎます)",
-            _ => "・2HD のディスクが入っているか確認してください",
+            MediaTypes.F3_1Pt23_1024 => T("・2HD のディスクが入っているか確認してください\n・PC-98 用(1.23MB)は 3モード対応のドライブとドライバが必要です", "- Check that a 2HD disk is inserted\n- PC-98 1.23MB needs a drive and driver with 3-mode support"),
+            MediaTypes.F3_720_512 => T("・2DD のディスクが入っているか確認してください\n  (2HD ディスクを使う場合は穴をテープでふさぎます)", "- Check that a 2DD disk is inserted\n  (if you use a 2HD disk, cover its HD hole with tape)"),
+            _ => T("・2HD のディスクが入っているか確認してください", "- Check that a 2HD disk is inserted"),
         };
-        SetStatus($"今のディスクでは {name} を使えません", true);
+        SetStatus(T($"今のディスクでは {name} を使えません", $"{name} cannot be used with this disk"), true);
         MessageBox.Show(this,
-            $"今ドライブ {drive} に入っているディスクでは「{name}」を使えません。\n\n{hint}\n\n" +
-            $"(今のディスクで選べる形式: {(avail == "" ? "なし" : avail)})",
-            "ディスクを確認してください", MessageBoxButton.OK, MessageBoxImage.Information);
+            T($"今ドライブ {drive} に入っているディスクでは「{name}」を使えません。\n\n{hint}\n\n", $"{name} cannot be used with the disk in drive {drive}.\n\n{hint}\n\n") +
+            T($"(今のディスクで選べる形式: {(avail == "" ? "なし" : avail)})", $"(Formats available with this disk: {(avail == "" ? "none" : avail)})"),
+            T("ディスクを確認してください", "Check the disk"), MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
     }
 
@@ -307,12 +335,12 @@ public partial class MainWindow : Window
         {
             if (bad.Count == 0) return (doneText, false);
             return (bad.Any(b => b.Cyl == 0)
-                ? "失敗: 先頭トラックに書き込めません。このディスクは使えません"
-                : $"注意: {bad.Count} トラックで書き込みに失敗しました(赤いマス)。別のディスクをおすすめします", true);
+                ? T("失敗: 先頭トラックに書き込めません。このディスクは使えません", "Failed: the first track is bad. This disk cannot be used")
+                : T($"注意: {bad.Count} トラックで書き込みに失敗しました(赤いマス)。別のディスクをおすすめします", $"Warning: {bad.Count} track(s) failed (red). Try another disk"), true);
         });
 
-    async Task RunJob<T>(int cylinders, Color diskColor, string startText, string secondPhaseText,
-        Func<IProgress<FormatProgress>, EjectWait, T> work, Func<T, (string Text, bool Error)> finish)
+    async Task RunJob<TResult>(int cylinders, Color diskColor, string startText, string secondPhaseText,
+        Func<IProgress<FormatProgress>, EjectWait, TResult> work, Func<TResult, (string Text, bool Error)> finish)
     {
         SetBusy(true, diskColor);
         BuildTrackBar(cylinders);
@@ -338,7 +366,7 @@ public partial class MainWindow : Window
         bool announced = false;
         var wait = new EjectWait(o => Dispatcher.Invoke(() =>
         {
-            var (t, err) = finish((T)o!);
+            var (t, err) = finish((TResult)o!);
             SetStatus(t, err);
             if (!err) System.Media.SystemSounds.Asterisk.Play();
             announced = true;
@@ -356,21 +384,21 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ErrorCode(ex) == 5 && !IsAdmin())
         {
-            SetStatus("管理者権限が必要です", true);
+            SetStatus(T("管理者権限が必要です", "Administrator rights are required"), true);
             AskRestartAsAdmin();
         }
         catch (FloppyFormatException ex)
         {
-            var where = ex.Code is 19 or 21 ? "" : $"(トラック {ex.Cylinder:00} 面 {ex.Head})";
-            SetStatus($"失敗: {ex.Message}{where}", true);
+            var where = ex.Code is 19 or 21 ? "" : T($"(トラック {ex.Cylinder:00} 面 {ex.Head})", $" (track {ex.Cylinder:00}, side {ex.Head})");
+            SetStatus(T("失敗: ", "Failed: ") + ex.Message + where, true);
         }
         catch (Win32Exception ex)
         {
-            SetStatus("失敗: " + FloppyDevice.ErrorMessage(ex.NativeErrorCode), true);
+            SetStatus(T("失敗: ", "Failed: ") + FloppyDevice.ErrorMessage(ex.NativeErrorCode), true);
         }
         catch (Exception ex)
         {
-            SetStatus("失敗: " + ex.Message, true);
+            SetStatus(T("失敗: ", "Failed: ") + ex.Message, true);
         }
         finally
         {
@@ -395,8 +423,8 @@ public partial class MainWindow : Window
     void AskRestartAsAdmin()
     {
         var r = MessageBox.Show(this,
-            "ディスクに直接書き込むには管理者権限が必要です。\n管理者として起動し直しますか?",
-            "管理者権限", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            T("ディスクに直接書き込むには管理者権限が必要です。\n管理者として起動し直しますか?", "Administrator rights are required to access the disk directly.\nRestart as administrator?"),
+            T("管理者権限", "Administrator rights"), MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         try
         {
@@ -415,7 +443,7 @@ public partial class MainWindow : Window
             _ejectCts?.Cancel();
             return;
         }
-        MessageBox.Show(this, "処理中は閉じられません。終わるまでお待ちください。", "DiskPort",
+        MessageBox.Show(this, T("処理中は閉じられません。終わるまでお待ちください。", "DiskPort is still working. Please wait until it finishes."), "DiskPort",
             MessageBoxButton.OK, MessageBoxImage.Information);
         e.Cancel = true;
     }
@@ -424,7 +452,7 @@ public partial class MainWindow : Window
     void SetBusy(bool busy, Color diskColor)
     {
         _busy = busy;
-        MsxButton.IsEnabled = Pc98Button.IsEnabled = ReadButton.IsEnabled = DriveCombo.IsEnabled = !busy;
+        MsxButton.IsEnabled = Pc98Button.IsEnabled = ReadButton.IsEnabled = DriveCombo.IsEnabled = LangPanel.IsEnabled = !busy;
         DrivePanel.Cursor = busy ? Cursors.Arrow : Cursors.Hand;
         if (busy)
         {
