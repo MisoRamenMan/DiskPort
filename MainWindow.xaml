@@ -419,14 +419,14 @@
             <Button x:Name="MsxButton" Style="{StaticResource DiskButton}" Background="#6E9ADA" Tag="2DD"
                     Margin="0,0,36,0" Click="MsxButton_Click">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="MSX" FontSize="20" FontWeight="Bold" Foreground="#1F3E7A" HorizontalAlignment="Center"/>
+                    <TextBlock Text="MSX" FontFamily="Segoe UI" FontSize="20" FontWeight="Bold" Foreground="#1F3E7A" HorizontalAlignment="Center"/>
                     <TextBlock Text="2DD 720KB" FontFamily="Consolas" FontSize="11" Foreground="#555" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 </StackPanel>
             </Button>
             <Button x:Name="Pc98Button" Style="{StaticResource DiskButton}" Background="#2A2B2F" Tag="2HD"
                     Click="Pc98Button_Click">
                 <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="PC-98" FontSize="20" FontWeight="Bold" Foreground="#26272B" HorizontalAlignment="Center"/>
+                    <TextBlock Text="PC-98" FontFamily="Segoe UI" FontSize="20" FontWeight="Bold" Foreground="#26272B" HorizontalAlignment="Center"/>
                     <TextBlock Text="2HD 1.23MB" FontFamily="Consolas" FontSize="11" Foreground="#555" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 </StackPanel>
             </Button>
