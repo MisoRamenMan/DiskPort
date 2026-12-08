@@ -49,8 +49,9 @@ DOS のコマンドを打たずに、ボタンを押すだけでフォーマッ�
 - 取り外し可能ドライブのインデックス作成を止めると、PC に入れ直したときも `System Volume Information` が作られなくなります(管理者の PowerShell で実行):
 
   ```powershell
-  New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Force | Out-Null
-  New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' -Name DisableRemovableDriveIndexing -PropertyType DWord -Value 1 -Force
+  $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search'
+  if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+  New-ItemProperty -Path $key -Name DisableRemovableDriveIndexing -PropertyType DWord -Value 1 -Force
   ```
 
 ## フォーマットの中身
