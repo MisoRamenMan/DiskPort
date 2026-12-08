@@ -1,3 +1,5 @@
+**日本語** | [English](README.en.md)
+
 # DiskPort
 
 レトロPC(MSX / PC-98)用のフロッピーディスクを、Windows と USB フロッピードライブで手軽に扱うツールです。
