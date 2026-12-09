@@ -39,7 +39,9 @@ D88 images with non-standard sectors, such as copy-protected disks, are rejected
 - A 3.5-inch USB floppy drive
   - The PC-98 1.23MB format needs a **3-mode** drive (one that also supports 360 rpm, 1024 bytes/sector). Many USB floppy drives sold outside Japan are not 3-mode, so check before you buy.
   - Tested with: TEAC FD-05PUB (standard Windows driver)
-- Tested on real machines: formatted disks were read on a Sony HB-F1XV (MSX2+) and a NEC PC-9821As
+- Tested on real machines:
+  - MSX (Sony HB-F1XV, MSX2+): formatted disks read correctly, and a disk written from a DSK image boots
+  - PC-98 (NEC PC-9821As): formatted disks read correctly, and disks written from HDM / FDI / D88 images read correctly (contents checked across almost the whole disk)
 
 ## Getting started
 
