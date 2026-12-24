@@ -87,6 +87,13 @@ dotnet publish DiskPort.csproj -c Release -r win-x64 --self-contained true -p:Pu
 
 The icon is drawn by `tools/IconGen`.
 
+## Please note
+
+- Use the backup feature only for disks you hold the rights to, or as your local law allows. DiskPort does not remove copy protection.
+- DiskPort is an unofficial, personal project and is not affiliated with any of the companies mentioned. MSX, PC-98, Windows and other names are trademarks or registered trademarks of their respective owners, used here only to describe compatibility.
+
 ## License
 
-[MIT](LICENSE)
+DiskPort itself is released under the [MIT License](LICENSE).
+
+The released `DiskPort.exe` includes the Microsoft .NET runtime, which is covered by its own licenses from Microsoft and others. See [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

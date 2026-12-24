@@ -85,6 +85,13 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 
 アイコンは `tools/IconGen` で描いています(`dotnet run -- ..\..\Assets\DiskPort.ico preview.png`)。
 
+## ご利用にあたって
+
+- 吸い出しは、自分が権利を持つディスクや、法律で認められた範囲のバックアップに使ってください。コピープロテクトを外す機能はありません。
+- 本ソフトは個人が作った非公式のツールで、各社とは関係ありません。MSX、PC-98、Windows など、記載の名称は各社の商標または登録商標です。対応する機種や環境を示すために使っています。
+
 ## ライセンス
 
-[MIT](LICENSE)
+DiskPort 本体は [MIT](LICENSE) です。
+
+配布している `DiskPort.exe` には Microsoft の .NET ランタイムが含まれており、その部分には Microsoft などのライセンスが適用されます。詳しくは [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) をご覧ください。
