@@ -1,4 +1,4 @@
-[日本語](README.md) | [English](README.en.md) | **Español**
+[日本語](README.md) | [English](README.en.md) | **Español** | [Português (Brasil)](README.pt-BR.md) | [한국어](README.ko.md)
 
 # DiskPort
 
@@ -7,7 +7,7 @@ Formatea disquetes, escribe imágenes de disco y haz copias de seguridad con un 
 
 ![DiskPort](docs/screenshot-es.png)
 
-La interfaz está disponible en español, inglés y japonés. Al principio, DiskPort usa el idioma de Windows, y puedes cambiarlo en cualquier momento con los botones de la parte superior derecha.
+La interfaz está disponible en español, inglés, japonés, portugués y coreano. Al principio, DiskPort usa el idioma de Windows, y puedes cambiarlo en cualquier momento en la lista de la parte superior derecha.
 
 ## Funciones
 

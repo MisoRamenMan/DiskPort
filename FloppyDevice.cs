@@ -364,14 +364,14 @@ public static class FloppyDevice
     /// <summary>Win32 エラーコードをわかりやすい日本語に。</summary>
     public static string ErrorMessage(int code) => code switch
     {
-        5 => T("アクセスが拒否されました(管理者権限が必要です)", "Access denied (administrator rights are required)", "Acceso denegado (se necesitan permisos de administrador)"),
-        19 => T("ディスクが書き込み禁止になっています。ツメを確認してください", "The disk is write-protected. Check its tab", "El disquete está protegido contra escritura. Revisa la pestaña"),
-        21 => T("ディスクが入っていません", "No disk in the drive", "No hay ningún disquete en la unidad"),
-        23 or 27 or 30 or 31 => T("ディスクに書き込めませんでした。ディスクの種類(2DD/2HD)や傷を確認してください", "Could not write to the disk. Check its type (2DD/2HD) and condition", "No se pudo escribir en el disquete. Comprueba el tipo (2DD/2HD) y su estado"),
-        32 or 33 => T("ほかのプログラムがドライブを使っています", "Another program is using the drive", "Otro programa está usando la unidad"),
-        50 or 87 or 1 => T("このドライブ(ドライバ)はこのフォーマットに対応していません", "This drive (or its driver) does not support this format", "Esta unidad (o su controlador) no admite este formato"),
-        1117 => T("ドライブとの通信でエラーが起きました", "Communication error with the drive", "Error de comunicación con la unidad"),
-        1785 => T("フォーマットされていないか、読めない形式のディスクです", "The disk is unformatted or in an unreadable format", "El disquete no está formateado o tiene un formato ilegible"),
+        5 => T("アクセスが拒否されました(管理者権限が必要です)", "Access denied (administrator rights are required)", "Acceso denegado (se necesitan permisos de administrador)", "Acesso negado (são necessárias permissões de administrador)", "액세스가 거부되었습니다(관리자 권한이 필요합니다)"),
+        19 => T("ディスクが書き込み禁止になっています。ツメを確認してください", "The disk is write-protected. Check its tab", "El disquete está protegido contra escritura. Revisa la pestaña", "O disquete está protegido contra gravação. Verifique a trava", "디스크가 쓰기 금지 상태입니다. 쓰기 금지 탭을 확인하세요"),
+        21 => T("ディスクが入っていません", "No disk in the drive", "No hay ningún disquete en la unidad", "Não há disquete no drive", "드라이브에 디스크가 없습니다"),
+        23 or 27 or 30 or 31 => T("ディスクに書き込めませんでした。ディスクの種類(2DD/2HD)や傷を確認してください", "Could not write to the disk. Check its type (2DD/2HD) and condition", "No se pudo escribir en el disquete. Comprueba el tipo (2DD/2HD) y su estado", "Não foi possível gravar no disquete. Verifique o tipo (2DD/2HD) e o estado dele", "디스크에 기록하지 못했습니다. 디스크 종류(2DD/2HD)와 상태를 확인하세요"),
+        32 or 33 => T("ほかのプログラムがドライブを使っています", "Another program is using the drive", "Otro programa está usando la unidad", "Outro programa está usando o drive", "다른 프로그램이 드라이브를 사용 중입니다"),
+        50 or 87 or 1 => T("このドライブ(ドライバ)はこのフォーマットに対応していません", "This drive (or its driver) does not support this format", "Esta unidad (o su controlador) no admite este formato", "Este drive (ou o driver dele) não é compatível com este formato", "이 드라이브(또는 드라이버)는 이 포맷을 지원하지 않습니다"),
+        1117 => T("ドライブとの通信でエラーが起きました", "Communication error with the drive", "Error de comunicación con la unidad", "Erro de comunicação com o drive", "드라이브와 통신하는 중 오류가 발생했습니다"),
+        1785 => T("フォーマットされていないか、読めない形式のディスクです", "The disk is unformatted or in an unreadable format", "El disquete no está formateado o tiene un formato ilegible", "O disquete não está formatado ou tem um formato ilegível", "포맷되지 않았거나 읽을 수 없는 형식의 디스크입니다"),
         _ => new Win32Exception(code).Message
     };
 }

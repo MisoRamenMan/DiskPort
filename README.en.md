@@ -1,4 +1,4 @@
-[日本語](README.md) | **English** | [Español](README.es.md)
+[日本語](README.md) | **English** | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [한국어](README.ko.md)
 
 # DiskPort
 
@@ -7,7 +7,7 @@ Format disks, write disk images and back up your floppies with a click or a drag
 
 ![DiskPort](docs/screenshot-en.png)
 
-The interface is available in English, Japanese and Spanish. DiskPort follows your Windows display language at first, and you can switch at any time with the buttons at the top right.
+The interface is available in English, Japanese, Spanish, Portuguese and Korean. DiskPort follows your Windows display language at first, and you can switch at any time from the list at the top right.
 
 ## Features
 
