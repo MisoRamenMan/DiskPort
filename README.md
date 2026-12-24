@@ -1,4 +1,4 @@
-**日本語** | [English](README.en.md)
+**日本語** | [English](README.en.md) | [Español](README.es.md)
 
 # DiskPort
 
@@ -7,7 +7,7 @@ DOS のコマンドを打たずに、ボタンを押すだけでフォーマッ�
 
 ![DiskPort](docs/screenshot.png)
 
-画面は日本語と英語に対応しています。最初は Windows の表示言語に合わせ、右上のボタンでいつでも切り替えられます。
+画面は日本語・英語・スペイン語に対応しています。最初は Windows の表示言語に合わせ、右上のボタンでいつでも切り替えられます。
 
 ## できること
 

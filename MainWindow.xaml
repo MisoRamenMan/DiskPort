@@ -202,6 +202,7 @@
                     <StackPanel Orientation="Horizontal">
                         <RadioButton x:Name="LangJa" Style="{StaticResource LangButton}" Content="日本語" Click="Language_Click"/>
                         <RadioButton x:Name="LangEn" Style="{StaticResource LangButton}" Content="English" Click="Language_Click"/>
+                        <RadioButton x:Name="LangEs" Style="{StaticResource LangButton}" Content="Español" Click="Language_Click"/>
                     </StackPanel>
                 </Border>
                 <TextBlock x:Name="DriveLabel" Foreground="#9A9CA3" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>

@@ -58,7 +58,7 @@ public sealed class DiskImage
                 for (int c = 0; c < 80; c++)
                     Array.Copy(b, c * tb, phys, (c * 2) * tb, tb);
                 return new() { FileName = name, Platform = Platform.Msx,
-                    Description = T($"MSX 1DD 360KB 片面 ({tag})", $"MSX 1DD 360KB single-sided ({tag})"), Geometry = G720, Data = phys };
+                    Description = T($"MSX 1DD 360KB 片面 ({tag})", $"MSX 1DD 360KB single-sided ({tag})", $"MSX 1DD 360KB de una cara ({tag})"), Geometry = G720, Data = phys };
             case 1261568:
                 return new() { FileName = name, Platform = Platform.Pc98,
                     Description = $"PC-98 2HD 1.23MB ({tag})", Geometry = G1232, Data = b };
@@ -67,15 +67,15 @@ public sealed class DiskImage
                     Description = $"2HD 1.44MB ({tag})", Geometry = G1440, Data = b };
             default:
                 throw new InvalidDataException(
-                    T($"このサイズ({b.Length:N0} バイト)のイメージには対応していません。\n", $"Images of this size ({b.Length:N0} bytes) are not supported.\n") +
-                    T("対応: 720KB / 360KB(MSX) / 1.23MB(PC-98) / 1.44MB", "Supported: 720KB / 360KB (MSX) / 1.23MB (PC-98) / 1.44MB"));
+                    T($"このサイズ({b.Length:N0} バイト)のイメージには対応していません。\n", $"Images of this size ({b.Length:N0} bytes) are not supported.\n", $"No se admiten imágenes de este tamaño ({b.Length:N0} bytes).\n") +
+                    T("対応: 720KB / 360KB(MSX) / 1.23MB(PC-98) / 1.44MB", "Supported: 720KB / 360KB (MSX) / 1.23MB (PC-98) / 1.44MB", "Compatibles: 720KB / 360KB (MSX) / 1.23MB (PC-98) / 1.44MB"));
         }
     }
 
     // ---- FDI (Anex86): 32バイトのヘッダ情報 + ベタデータ ----
     static DiskImage LoadFdi(string name, byte[] b)
     {
-        if (b.Length < 32) throw new InvalidDataException(T("FDI ファイルが短すぎます", "The FDI file is too short"));
+        if (b.Length < 32) throw new InvalidDataException(T("FDI ファイルが短すぎます", "The FDI file is too short", "El archivo FDI es demasiado corto"));
         int headerSize = BitConverter.ToInt32(b, 0x08);
         int dataSize = BitConverter.ToInt32(b, 0x0C);
         int bps = BitConverter.ToInt32(b, 0x10);
@@ -84,10 +84,10 @@ public sealed class DiskImage
         int cyls = BitConverter.ToInt32(b, 0x1C);
 
         var g = MatchGeometry(bps, spt, heads, cyls)
-            ?? throw new InvalidDataException(T($"この FDI の形式({cyls}トラック×{heads}面×{spt}セクタ×{bps}B)には対応していません", $"This FDI layout is not supported ({cyls} tracks x {heads} sides x {spt} sectors x {bps}B)"));
+            ?? throw new InvalidDataException(T($"この FDI の形式({cyls}トラック×{heads}面×{spt}セクタ×{bps}B)には対応していません", $"This FDI layout is not supported ({cyls} tracks x {heads} sides x {spt} sectors x {bps}B)", $"Este formato FDI no es compatible ({cyls} pistas x {heads} caras x {spt} sectores x {bps}B)"));
         long srcBytes = (long)cyls * heads * spt * bps;
         if (headerSize < 32 || headerSize + srcBytes > b.Length)
-            throw new InvalidDataException(T("FDI ファイルのサイズがヘッダの内容と合いません", "The FDI file size does not match its header"));
+            throw new InvalidDataException(T("FDI ファイルのサイズがヘッダの内容と合いません", "The FDI file size does not match its header", "El tamaño del archivo FDI no coincide con su cabecera"));
         _ = dataSize;
 
         var data = new byte[g.TotalBytes];
@@ -99,7 +99,7 @@ public sealed class DiskImage
     // ---- D88: トラックごとにセクタヘッダ付きで格納 ----
     static DiskImage LoadD88(string name, byte[] b, string ext)
     {
-        if (b.Length < 0x2B0) throw new InvalidDataException(T("D88 ファイルが短すぎます", "The D88 file is too short"));
+        if (b.Length < 0x2B0) throw new InvalidDataException(T("D88 ファイルが短すぎます", "The D88 file is too short", "El archivo D88 es demasiado corto"));
         int diskSize = BitConverter.ToInt32(b, 0x1C);
         if (diskSize > b.Length || diskSize < 0x2B0) diskSize = b.Length;
 
@@ -117,13 +117,13 @@ public sealed class DiskImage
 
         // 1本目のトラックからセクタ数・セクタ長を読んで形式を決める
         int first = offsets.FirstOrDefault(o => o != 0);
-        if (first == 0) throw new InvalidDataException(T("D88 ファイルにデータがありません", "The D88 file contains no data"));
+        if (first == 0) throw new InvalidDataException(T("D88 ファイルにデータがありません", "The D88 file contains no data", "El archivo D88 no contiene datos"));
         int spt0 = BitConverter.ToUInt16(b, first + 4);
         int bps0 = 128 << b[first + 3];
         int usedTracks = offsets.FindLastIndex(o => o != 0) + 1;
         var g = MatchGeometry(bps0, spt0, 2, (usedTracks + 1) / 2)
             ?? throw new InvalidDataException(
-                T($"この D88 の形式(1トラック {spt0}セクタ×{bps0}B)には対応していません。\n対応: 2DD 720KB / 2HD 1.23MB / 2HD 1.44MB", $"This D88 layout is not supported ({spt0} sectors x {bps0}B per track).\nSupported: 2DD 720KB / 2HD 1.23MB / 2HD 1.44MB"));
+                T($"この D88 の形式(1トラック {spt0}セクタ×{bps0}B)には対応していません。\n対応: 2DD 720KB / 2HD 1.23MB / 2HD 1.44MB", $"This D88 layout is not supported ({spt0} sectors x {bps0}B per track).\nSupported: 2DD 720KB / 2HD 1.23MB / 2HD 1.44MB", $"Este formato D88 no es compatible ({spt0} sectores x {bps0}B por pista).\nCompatibles: 2DD 720KB / 2HD 1.23MB / 2HD 1.44MB"));
 
         var data = new byte[g.TotalBytes];
         for (int t = 0; t < offsets.Count; t++)
@@ -131,26 +131,26 @@ public sealed class DiskImage
             int pos = offsets[t];
             if (pos == 0) continue;
             int cyl = t / 2, head = t % 2;
-            if (cyl >= g.Cylinders) throw new InvalidDataException(T($"トラック {cyl} 以降のデータがあり、書き込めません", $"The image has data at track {cyl} or beyond and cannot be written"));
+            if (cyl >= g.Cylinders) throw new InvalidDataException(T($"トラック {cyl} 以降のデータがあり、書き込めません", $"The image has data at track {cyl} or beyond and cannot be written", $"La imagen tiene datos a partir de la pista {cyl} y no se puede escribir"));
 
             int nsec = BitConverter.ToUInt16(b, pos + 4);
             var seen = new bool[g.SectorsPerTrack];
             for (int s = 0; s < nsec; s++)
             {
-                if (pos + 16 > diskSize) throw new InvalidDataException(T("D88 ファイルが途中で切れています", "The D88 file is truncated"));
+                if (pos + 16 > diskSize) throw new InvalidDataException(T("D88 ファイルが途中で切れています", "The D88 file is truncated", "El archivo D88 está incompleto"));
                 int r = b[pos + 2];
                 int bps = 128 << b[pos + 3];
                 int size = BitConverter.ToUInt16(b, pos + 0x0E);
                 if (r < 1 || r > g.SectorsPerTrack || bps != g.BytesPerSector || size != g.BytesPerSector || seen[r - 1])
                     throw new InvalidDataException(
-                        T($"トラック {cyl} 面 {head} に特殊なセクタがあります(コピープロテクトなど)。\n普通の FDD では書き込めません", $"Track {cyl}, side {head} has non-standard sectors (such as copy protection).\nAn ordinary floppy drive cannot write them"));
+                        T($"トラック {cyl} 面 {head} に特殊なセクタがあります(コピープロテクトなど)。\n普通の FDD では書き込めません", $"Track {cyl}, side {head} has non-standard sectors (such as copy protection).\nAn ordinary floppy drive cannot write them", $"La pista {cyl}, cara {head}, tiene sectores no estándar (por ejemplo, protección anticopia).\nUna disquetera normal no puede escribirlos"));
                 seen[r - 1] = true;
                 long dst = ((long)(cyl * 2 + head) * g.SectorsPerTrack + (r - 1)) * g.BytesPerSector;
                 Array.Copy(b, pos + 16, data, dst, size);
                 pos += 16 + size;
             }
             if (nsec != g.SectorsPerTrack)
-                throw new InvalidDataException(T($"トラック {cyl} 面 {head} のセクタ数が {nsec} で、普通の形式と違います", $"Track {cyl}, side {head} has {nsec} sectors, which is not the standard layout"));
+                throw new InvalidDataException(T($"トラック {cyl} 面 {head} のセクタ数が {nsec} で、普通の形式と違います", $"Track {cyl}, side {head} has {nsec} sectors, which is not the standard layout", $"La pista {cyl}, cara {head}, tiene {nsec} sectores, lo que no corresponde al formato estándar"));
         }
 
         var platform = g == G1232 ? Platform.Pc98 : ext == ".d88" && g == G720 ? Platform.Msx : Platform.Generic;
